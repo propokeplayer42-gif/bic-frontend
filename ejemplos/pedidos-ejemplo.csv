@@ -1,0 +1,6 @@
+pedido,cliente,producto,cantidad,piezas_por_caja
+1,Cliente 1,azul,1000,50
+1,Cliente 1,roja,500,50
+2,Cliente 2,negra,300,100
+3,Cliente 2,azul,120,50
+4,Cliente 3,roja,60,50

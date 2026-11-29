@@ -1,0 +1,61 @@
+# BIC · Frontend
+
+Aplicación web (React + Vite) del **Sistema BIC (control de etiquetas)**, en español y pensada para escritorio.
+Necesita el backend, que está en el repositorio **bic-backend**.
+
+## Cómo correrlo (tutorial)
+
+Requisitos: **Node.js 20.6 o superior** y VS Code.
+
+1. Levanta primero el backend (ver el README de **bic-backend**): queda en http://localhost:4000.
+2. En otra terminal:
+
+```bash
+git clone <URL-de-este-repositorio> bic-frontend
+cd bic-frontend
+npm install
+npm run dev        # http://localhost:5173
+```
+
+3. Entra a http://localhost:5173 con un usuario inicial:
+
+| Rol | No. empleado | Contraseña |
+| --- | --- | --- |
+| Administrador | 1000 | admin123 |
+| Operador | 1001 | oper123 |
+
+La URL de la API es `VITE_API_URL` (por defecto `http://localhost:4000/api`). Para cambiarla, copia
+`.env.example` a `.env` y edítala.
+
+## Recorrido para probarlo
+
+1. Como **Administrador (1000)** → **Pedidos** → **Importar Excel / CSV** → elige `ejemplos/pedidos-ejemplo.csv`.
+2. En **Empleados** agrega o edita empleados.
+3. Cierra sesión y entra como **Operador (1001)** → **Generar etiqueta**: cliente → pedido → producto, revisa la
+   vista previa en PDF y pulsa **Guardar e imprimir**. Repite hasta terminar el pedido.
+4. **Reimpresiones**: reimprime, ve, edita o elimina tus etiquetas y descarga el **reporte del turno** (Excel).
+5. Como administrador, **Pedidos** muestra el avance y el estatus; **Etiquetas** exporta a Excel y muestra el historial de cambios.
+
+## Estructura
+
+```
+src/
+├── main.jsx · App.jsx            router y rutas
+├── routes/ProtectedRoute.jsx     autenticación y rol por ruta
+├── context/                      AuthContext (sesión + JWT) · DataContext (datos desde la API)
+├── services/                     api.js (fetch + token) · authService · pdf (jsPDF) · excel (SheetJS)
+├── components/                   Layout, DataTable, Modal, PdfViewer, PedidoSelector, LabelsTable
+└── pages/                        Login, GenerarEtiqueta, Reimpresiones, Pedidos, Empleados, Etiquetas
+ejemplos/pedidos-ejemplo.csv      archivo para probar la importación
+```
+
+| Ruta | Rol |
+| --- | --- |
+| `/login` | público |
+| `/generar`, `/reimpresiones` | Operador |
+| `/pedidos`, `/empleados`, `/etiquetas` | Administrador |
+
+Formato del Excel/CSV de pedidos: `pedido, cliente, producto, cantidad, piezas_por_caja` (la última es opcional,
+por defecto 50). También hay una plantilla descargable en la pantalla de Pedidos.
+
+Para compilar: `npm run build` (genera `dist/`).
