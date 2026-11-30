@@ -12,7 +12,7 @@ function dibujarPlumas(doc, x, y) {
     doc.setLineWidth(2.2);
     doc.line(x + dx, y + 14, x + dx + 22, y);
     doc.setLineWidth(0.6);
-    doc.line(x + dx + 22, y, x + dx + 25, y - 2); // punta
+    doc.line(x + dx + 22, y, x + dx + 25, y - 2);
   }
 }
 
@@ -20,12 +20,10 @@ function dibujarPlumas(doc, x, y) {
 export function buildLabelPdf(l) {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [100, 150] });
 
-  // Marco azul
   doc.setDrawColor(...AZUL);
   doc.setLineWidth(1);
   doc.roundedRect(4, 4, 92, 142, 3, 3);
 
-  // Encabezado
   doc.setTextColor(...TINTA);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(15);
@@ -40,7 +38,6 @@ export function buildLabelPdf(l) {
   doc.rect(10, 28, 14, 1.2, 'F');
   dibujarPlumas(doc, 62, 12);
 
-  // Datos
   const filas = [
     ['Caja:', l.caja],
     ['Piezas:', l.piezas],
@@ -74,7 +71,6 @@ export const labelPdfUrl = (l) => URL.createObjectURL(buildLabelPdf(l).output('b
 
 export const downloadLabelPdf = (l) => buildLabelPdf(l).save(`etiqueta-${l.id ?? 'nueva'}.pdf`);
 
-/** Abre el diálogo de impresión del navegador con el PDF. */
 export function printPdfUrl(url) {
   const frame = document.createElement('iframe');
   frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';

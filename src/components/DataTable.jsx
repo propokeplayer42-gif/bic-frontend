@@ -57,7 +57,6 @@ export default function DataTable({ columns, rows, rowKey = 'id', actions, pageS
     setPage(1);
   };
 
-  // asc -> desc -> sin orden
   const toggleSort = (key) =>
     setSort((s) => (!s || s.key !== key ? { key, dir: 'asc' } : s.dir === 'asc' ? { key, dir: 'desc' } : null));
 

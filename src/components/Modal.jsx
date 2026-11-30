@@ -1,6 +1,5 @@
 import { useEffect, useId } from 'react';
 
-/** Ventana modal accesible: se cierra con Esc, con el botón ✕ o al hacer clic fuera. */
 export default function Modal({ title, onClose, children, wide = false }) {
   const tituloId = useId();
 

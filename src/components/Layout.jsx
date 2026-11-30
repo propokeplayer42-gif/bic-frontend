@@ -5,7 +5,7 @@ import { useData } from '../context/DataContext.jsx';
 import { MENU } from '../routes/menu.js';
 import { MenuIcon, UserIcon } from './Icons.jsx';
 
-/** Encabezado azul + menú lateral según el rol (RF-02, RF-03). El botón ☰ oculta o muestra el menú. */
+/** RF-02, RF-03 */
 export default function Layout() {
   const { user, logout } = useAuth();
   const { loadError, refresh } = useData();

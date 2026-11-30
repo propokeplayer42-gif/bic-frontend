@@ -7,8 +7,6 @@ import { MENU, homeFor } from './routes/menu.js';
 import Login from './pages/Login.jsx';
 import NotFound from './pages/NotFound.jsx';
 
-// Cada pantalla se descarga solo cuando se abre: el login carga rápido y
-// jsPDF / SheetJS (las librerías pesadas) no se bajan hasta que hacen falta.
 const GenerarEtiqueta = lazy(() => import('./pages/GenerarEtiqueta.jsx'));
 const Reimpresiones = lazy(() => import('./pages/Reimpresiones.jsx'));
 const Pedidos = lazy(() => import('./pages/Pedidos.jsx'));

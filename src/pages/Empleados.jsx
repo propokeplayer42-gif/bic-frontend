@@ -17,7 +17,7 @@ const VACIO = { numero: '', nombre: '', apellido: '', turno: 'Matutino', rol: 'O
 export default function Empleados() {
   const { user } = useAuth();
   const { empleados, addEmpleado, updateEmpleado, deleteEmpleado } = useData();
-  const [form, setForm] = useState(null); // null = cerrado
+  const [form, setForm] = useState(null);
   const [editando, setEditando] = useState(false);
   const [error, setError] = useState('');
   const [porEliminar, setPorEliminar] = useState(null);

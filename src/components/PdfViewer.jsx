@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { labelPdfUrl } from '../services/pdf.js';
 
-/** Muestra la etiqueta como PDF dentro de la página. */
 export default function PdfViewer({ label, height = 380 }) {
   const [url, setUrl] = useState(null);
   const key = JSON.stringify(label);

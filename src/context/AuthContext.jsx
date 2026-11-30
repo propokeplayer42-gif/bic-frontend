@@ -29,7 +29,6 @@ export function AuthProvider({ children }) {
     setUnauthorizedHandler(logout);
   }, []);
 
-  // Al abrir la app con una sesión guardada, se valida el token y se refresca el usuario.
   useEffect(() => {
     if (!session) return;
     api

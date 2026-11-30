@@ -1,10 +1,6 @@
 import { useState } from 'react';
 import Modal from './Modal.jsx';
 
-/**
- * Confirmación para acciones destructivas. Ejecuta `onConfirm` (async) y, si el servidor
- * rechaza la acción, muestra el error dentro del mismo diálogo en vez de un alert().
- */
 export default function ConfirmDialog({ title, message, confirmLabel = 'Eliminar', onConfirm, onClose }) {
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');

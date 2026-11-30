@@ -53,7 +53,6 @@ export const ChevronRight = () => (
   </Svg>
 );
 
-/** Botón de ícono con tooltip nativo y etiqueta accesible. */
 export function IconButton({ title, onClick, tone = 'default', disabled, children }) {
   return (
     <button type="button" className={`icon-action ${tone}`} title={title} aria-label={title} onClick={onClick} disabled={disabled}>

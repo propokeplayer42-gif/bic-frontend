@@ -1,7 +1,6 @@
 import * as XLSX from 'xlsx';
 import { fmtFecha } from '../utils/format.js';
 
-/** Encabezado de Excel sin acentos, en minúsculas y con "_" en vez de espacios. */
 const norm = (s) =>
   String(s ?? '')
     .normalize('NFD')

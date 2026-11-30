@@ -23,7 +23,6 @@ export function DataProvider({ children }) {
   const [cargando, setCargando] = useState(false);
   const [loadError, setLoadError] = useState('');
 
-  /** Carga todo desde la API (los datos de administración solo para el administrador). */
   const refresh = useCallback(
     async ({ silent = false } = {}) => {
       if (!numero) {
@@ -59,7 +58,6 @@ export function DataProvider({ children }) {
   useEffect(() => {
     refresh();
     if (!numero) return undefined;
-    // Solo se refresca con la pestaña visible; al volver a ella se actualiza de inmediato.
     const tick = () => document.visibilityState === 'visible' && refresh({ silent: true });
     const t = setInterval(tick, POLL_MS);
     document.addEventListener('visibilitychange', tick);
@@ -69,7 +67,6 @@ export function DataProvider({ children }) {
     };
   }, [refresh, numero]);
 
-  /** Cada acción llama a la API y después recarga los datos, para que todas las pantallas vean el cambio. */
   const accion = (llamada) => async (...args) => {
     const resultado = await llamada(...args);
     await refresh({ silent: true });
