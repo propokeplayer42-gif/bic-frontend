@@ -5,17 +5,15 @@ import ConfirmDialog from './ConfirmDialog.jsx';
 import Modal from './Modal.jsx';
 import PdfViewer from './PdfViewer.jsx';
 import PedidoSelector from './PedidoSelector.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
 import { useData } from '../context/DataContext.jsx';
 import { downloadLabelPdf, labelPdfUrl, printPdfUrl } from '../services/pdf.js';
-import { capitalizar, enTurno, fmtFecha } from '../utils/format.js';
+import { capitalizar, fmtFecha } from '../utils/format.js';
 
 /**
  * Tabla de etiquetas compartida por Reimpresiones (operador) y Etiquetas (admin).
- * RF-09/10/17/18: listar, imprimir/reimprimir, ver, editar y (solo operador) eliminar.
+ * RF-09/10/17/18: listar, imprimir/reimprimir, ver, editar y eliminar (solo las del turno del operador).
  */
-export default function LabelsTable({ allowDelete = false, printLabel = 'Imprimir' }) {
-  const { user } = useAuth();
+export default function LabelsTable() {
   const { etiquetasView, pedidosView, updateEtiqueta, deleteEtiqueta, registrarReimpresion } = useData();
   const [ver, setVer] = useState(null);
   const [editar, setEditar] = useState(null);
@@ -34,7 +32,8 @@ export default function LabelsTable({ allowDelete = false, printLabel = 'Imprimi
 
   const imprimir = (e) => {
     printPdfUrl(labelPdfUrl(e));
-    registrarReimpresion(e.id).catch(() => {}); // RF-21: queda en la bitácora
+    // RF-21: queda en la bitácora. Si ese registro falla, la etiqueta ya se imprimió: no se interrumpe al operador.
+    registrarReimpresion(e.id).catch(() => {});
   };
 
   return (
@@ -45,10 +44,10 @@ export default function LabelsTable({ allowDelete = false, printLabel = 'Imprimi
         empty="Aún no hay etiquetas generadas"
         actions={(e) => (
           <>
-            <IconButton title={printLabel} onClick={() => imprimir(e)}><PrintIcon /></IconButton>
+            <IconButton title="Imprimir" onClick={() => imprimir(e)}><PrintIcon /></IconButton>
             <IconButton title="Editar" tone="blue" onClick={() => setEditar(e)}><EditIcon /></IconButton>
             <IconButton title="Ver" onClick={() => setVer(e)}><ViewIcon /></IconButton>
-            {allowDelete && enTurno(e, user) && (
+            {e.delTurno && (
               <IconButton title="Eliminar" tone="red" onClick={() => setPorEliminar(e)}><DeleteIcon /></IconButton>
             )}
           </>
@@ -60,7 +59,7 @@ export default function LabelsTable({ allowDelete = false, printLabel = 'Imprimi
           <PdfViewer label={ver} />
           <div className="row end">
             <button className="btn ghost" onClick={() => downloadLabelPdf(ver)}>Descargar PDF</button>
-            <button className="btn" onClick={() => imprimir(ver)}>{printLabel}</button>
+            <button className="btn" onClick={() => imprimir(ver)}>Imprimir</button>
           </div>
         </Modal>
       )}

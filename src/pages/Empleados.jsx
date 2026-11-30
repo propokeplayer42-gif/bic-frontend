@@ -6,7 +6,10 @@ import Modal from '../components/Modal.jsx';
 import Page from '../components/Page.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useData } from '../context/DataContext.jsx';
-import { ROLES, TURNOS } from '../services/constants.js';
+
+// Deben coincidir con TURNOS y ROLES de bic-backend (src/services/empleados.js), que valida los valores.
+const TURNOS = ['Matutino', 'Vespertino', 'Nocturno'];
+const ROLES = ['Operador', 'Administrador'];
 
 const VACIO = { numero: '', nombre: '', apellido: '', turno: 'Matutino', rol: 'Operador', password: '' };
 

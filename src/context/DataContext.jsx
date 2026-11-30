@@ -23,6 +23,7 @@ export function DataProvider({ children }) {
   const [cargando, setCargando] = useState(false);
   const [loadError, setLoadError] = useState('');
 
+  /** Carga todo desde la API (los datos de administración solo para el administrador). */
   const refresh = useCallback(
     async ({ silent = false } = {}) => {
       if (!numero) {
@@ -34,14 +35,17 @@ export function DataProvider({ children }) {
       }
       if (!silent) setCargando(true);
       try {
-        const [p, e] = await Promise.all([api.get('/pedidos'), api.get('/etiquetas')]);
+        const esAdmin = rol === 'Administrador';
+        const [p, e, emp, aud] = await Promise.all([
+          api.get('/pedidos'),
+          api.get('/etiquetas'),
+          esAdmin ? api.get('/empleados') : [],
+          esAdmin ? api.get('/etiquetas/auditoria') : [],
+        ]);
         setPedidos(p);
         setEtiquetas(e);
-        if (rol === 'Administrador') {
-          const [emp, aud] = await Promise.all([api.get('/empleados'), api.get('/etiquetas/auditoria')]);
-          setEmpleados(emp);
-          setAuditoria(aud);
-        }
+        setEmpleados(emp);
+        setAuditoria(aud);
         setLoadError('');
       } catch (err) {
         if (!silent) setLoadError(err.message);
@@ -65,75 +69,27 @@ export function DataProvider({ children }) {
     };
   }, [refresh, numero]);
 
-  /** Siguiente caja y piezas de un pedido (las calcula el backend), o null si ya está completo. */
-  const siguiente = (pedidoId) => {
-    const p = pedidosView.find((x) => x.id === pedidoId);
-    return p && p.siguienteCaja ? { caja: p.siguienteCaja, piezas: p.siguientePiezas } : null;
-  };
-
-  /* ---------- Etiquetas ---------- */
-  const addEtiqueta = async (pedidoId) => {
-    const nueva = await api.post('/etiquetas', { pedidoId });
-    await refresh({ silent: true });
-    return nueva;
-  };
-  const updateEtiqueta = async (id, pedidoId) => {
-    await api.put(`/etiquetas/${id}`, { pedidoId });
-    await refresh({ silent: true });
-  };
-  const deleteEtiqueta = async (id) => {
-    await api.delete(`/etiquetas/${id}`);
-    await refresh({ silent: true });
-  };
-  const registrarReimpresion = async (id) => {
-    await api.post(`/etiquetas/${id}/reimpresion`);
-    if (rol === 'Administrador') await refresh({ silent: true });
-  };
-
-  /* ---------- Pedidos ---------- */
-  const importPedidos = async (rows) => {
-    const resultado = await api.post('/pedidos/import', { rows });
+  /** Cada acción llama a la API y después recarga los datos, para que todas las pantallas vean el cambio. */
+  const accion = (llamada) => async (...args) => {
+    const resultado = await llamada(...args);
     await refresh({ silent: true });
     return resultado;
   };
-  const deletePedido = async (id) => {
-    await api.delete(`/pedidos/${id}`);
-    await refresh({ silent: true });
+
+  const enc = encodeURIComponent;
+  const acciones = {
+    addEtiqueta: accion((pedidoId) => api.post('/etiquetas', { pedidoId })),
+    updateEtiqueta: accion((id, pedidoId) => api.put(`/etiquetas/${id}`, { pedidoId })),
+    deleteEtiqueta: accion((id) => api.delete(`/etiquetas/${id}`)),
+    registrarReimpresion: accion((id) => api.post(`/etiquetas/${id}/reimpresion`)),
+    importPedidos: accion((rows) => api.post('/pedidos/import', { rows })),
+    deletePedido: accion((id) => api.delete(`/pedidos/${id}`)),
+    addEmpleado: accion((emp) => api.post('/empleados', emp)),
+    updateEmpleado: accion((num, cambios) => api.put(`/empleados/${enc(num)}`, cambios)),
+    deleteEmpleado: accion((num) => api.delete(`/empleados/${enc(num)}`)),
   };
 
-  /* ---------- Empleados ---------- */
-  const addEmpleado = async (emp) => {
-    await api.post('/empleados', emp);
-    await refresh({ silent: true });
-  };
-  const updateEmpleado = async (numeroEmp, cambios) => {
-    await api.put(`/empleados/${encodeURIComponent(numeroEmp)}`, cambios);
-    await refresh({ silent: true });
-  };
-  const deleteEmpleado = async (numeroEmp) => {
-    await api.delete(`/empleados/${encodeURIComponent(numeroEmp)}`);
-    await refresh({ silent: true });
-  };
-
-  const value = {
-    empleados,
-    pedidosView,
-    etiquetasView,
-    auditoria,
-    cargando,
-    loadError,
-    refresh,
-    siguiente,
-    addEtiqueta,
-    updateEtiqueta,
-    deleteEtiqueta,
-    registrarReimpresion,
-    importPedidos,
-    deletePedido,
-    addEmpleado,
-    updateEmpleado,
-    deleteEmpleado,
-  };
+  const value = { empleados, pedidosView, etiquetasView, auditoria, cargando, loadError, refresh, ...acciones };
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }
