@@ -2,6 +2,7 @@ import { useState } from 'react';
 import DataTable from '../components/DataTable.jsx';
 import LabelsTable from '../components/LabelsTable.jsx';
 import Modal from '../components/Modal.jsx';
+import Page from '../components/Page.jsx';
 import { useData } from '../context/DataContext.jsx';
 import { exportarEtiquetas } from '../services/excel.js';
 import { fmtFecha } from '../utils/format.js';
@@ -12,21 +13,22 @@ export default function Etiquetas() {
   const [historial, setHistorial] = useState(false);
 
   return (
-    <>
-      <div className="row between">
-        <h2>Etiquetas</h2>
-        <div className="row">
+    <Page
+      title="Etiquetas"
+      actions={
+        <>
           <button className="btn ghost" onClick={() => setHistorial(true)}>Historial de cambios</button>
           <button className="btn" onClick={() => exportarEtiquetas(etiquetasView)}>Descargar Excel</button>
-        </div>
-      </div>
+        </>
+      }
+    >
       <LabelsTable />
 
       {historial && (
         <Modal title="Historial de cambios en etiquetas" onClose={() => setHistorial(false)} wide>
           <DataTable
             rows={auditoria}
-            pageSize={8}
+            pageSize={5}
             empty="Sin movimientos registrados"
             columns={[
               { key: 'fecha', label: 'Cuándo', text: (r) => fmtFecha(r.fecha) },
@@ -38,6 +40,6 @@ export default function Etiquetas() {
           />
         </Modal>
       )}
-    </>
+    </Page>
   );
 }

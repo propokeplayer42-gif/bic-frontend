@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import DataTable from './DataTable.jsx';
+import { DeleteIcon, EditIcon, IconButton, PrintIcon, ViewIcon } from './Icons.jsx';
 import Modal from './Modal.jsx';
 import PdfViewer from './PdfViewer.jsx';
 import PedidoSelector from './PedidoSelector.jsx';
@@ -51,11 +52,11 @@ export default function LabelsTable({ allowDelete = false, printLabel = 'Imprimi
         empty="Aún no hay etiquetas generadas"
         actions={(e) => (
           <>
-            <button className="btn small" onClick={() => imprimir(e)}>{printLabel}</button>
-            <button className="btn small ghost" onClick={() => setVer(e)}>Ver</button>
-            <button className="btn small ghost" onClick={() => setEditar(e)}>Editar</button>
+            <IconButton title={printLabel} onClick={() => imprimir(e)}><PrintIcon /></IconButton>
+            <IconButton title="Editar" tone="blue" onClick={() => setEditar(e)}><EditIcon /></IconButton>
+            <IconButton title="Ver" onClick={() => setVer(e)}><ViewIcon /></IconButton>
             {allowDelete && enTurno(e, user) && (
-              <button className="btn small danger" onClick={() => eliminar(e)}>Eliminar</button>
+              <IconButton title="Eliminar" tone="red" onClick={() => eliminar(e)}><DeleteIcon /></IconButton>
             )}
           </>
         )}

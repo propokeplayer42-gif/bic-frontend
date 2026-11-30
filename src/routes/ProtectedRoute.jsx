@@ -1,7 +1,6 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-
-export const homeFor = (rol) => (rol === 'Administrador' ? '/pedidos' : '/generar');
+import { homeFor } from './menu.js';
 
 /** RNF-02: solo usuarios autenticados; cada rol ve únicamente sus módulos. */
 export default function ProtectedRoute({ roles, children }) {

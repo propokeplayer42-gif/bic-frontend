@@ -5,7 +5,9 @@ export default function NotFound() {
     <div className="login-page">
       <div className="login-card">
         <h2>Página no encontrada</h2>
-        <Link className="btn full" to="/">Ir al inicio</Link>
+        <div className="login-foot">
+          <Link className="btn" to="/">Ir al inicio</Link>
+        </div>
       </div>
     </div>
   );

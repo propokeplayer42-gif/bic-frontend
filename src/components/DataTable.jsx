@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { ChevronLeft, ChevronRight } from './Icons.jsx';
 
 const cmp = (a, b) => {
   const na = Number(a);
@@ -15,81 +16,83 @@ const OPERADORES = {
   'menor que': (a, b) => cmp(a, b) < 0,
 };
 
+const TAMANOS = [5, 10, 25];
+
 /**
  * RF-20: filtrar por columna + operador + valor, ordenar por columna y paginar.
  * columns: [{ key, label, accessor?(row), text?(row), render?(row) }]
+ *  - accessor: valor para ordenar · text: texto para filtrar · render: lo que se pinta
  */
 export default function DataTable({ columns, rows, rowKey = 'id', actions, pageSize = 10, empty = 'Sin registros' }) {
-  const [fCol, setFCol] = useState(columns[0].key);
-  const [fOp, setFOp] = useState('contiene');
-  const [fVal, setFVal] = useState('');
+  const [filtro, setFiltro] = useState({ col: columns[0].key, op: 'contiene', val: '' });
   const [sort, setSort] = useState(null);
   const [page, setPage] = useState(1);
+  const [size, setSize] = useState(pageSize);
 
   const get = (r, c) => (c.accessor ? c.accessor(r) : r[c.key]);
   const text = (r, c) => (c.text ? c.text(r) : String(get(r, c) ?? ''));
 
   const processed = useMemo(() => {
     let out = rows;
-    const col = columns.find((c) => c.key === fCol);
-    if (col && fVal.trim() !== '') out = out.filter((r) => OPERADORES[fOp](text(r, col), fVal.trim()));
+    const col = columns.find((c) => c.key === filtro.col);
+    const val = filtro.val.trim();
+    if (col && val) out = out.filter((r) => OPERADORES[filtro.op](text(r, col), val));
     if (sort) {
       const c = columns.find((x) => x.key === sort.key);
-      out = [...out].sort((a, b) => {
-        const r = cmp(get(a, c) ?? '', get(b, c) ?? '');
-        return sort.dir === 'asc' ? r : -r;
-      });
+      const dir = sort.dir === 'asc' ? 1 : -1;
+      out = [...out].sort((a, b) => dir * cmp(get(a, c) ?? '', get(b, c) ?? ''));
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows, fCol, fOp, fVal, sort]);
+  }, [rows, filtro, sort]);
 
-  const pages = Math.max(1, Math.ceil(processed.length / pageSize));
+  const total = processed.length;
+  const pages = Math.max(1, Math.ceil(total / size));
   const current = Math.min(page, pages);
-  const visible = processed.slice((current - 1) * pageSize, current * pageSize);
+  const desde = (current - 1) * size;
+  const visible = processed.slice(desde, desde + size);
 
-  const toggleSort = (key) => {
-    setSort((s) => {
-      if (!s || s.key !== key) return { key, dir: 'asc' };
-      if (s.dir === 'asc') return { key, dir: 'desc' };
-      return null;
-    });
+  const cambiarFiltro = (campo) => (e) => {
+    setFiltro((f) => ({ ...f, [campo]: e.target.value }));
+    setPage(1);
   };
+
+  // asc -> desc -> sin orden
+  const toggleSort = (key) =>
+    setSort((s) => (!s || s.key !== key ? { key, dir: 'asc' } : s.dir === 'asc' ? { key, dir: 'desc' } : null));
+
+  const flecha = (key) => (sort?.key === key ? (sort.dir === 'asc' ? '↑' : '↓') : '↑');
 
   return (
     <div className="table-wrap">
       <div className="filters">
-        <span className="muted">Filtrar:</span>
-        <select value={fCol} onChange={(e) => { setFCol(e.target.value); setPage(1); }}>
-          {columns.map((c) => (
-            <option key={c.key} value={c.key}>{c.label}</option>
-          ))}
-        </select>
-        <select value={fOp} onChange={(e) => { setFOp(e.target.value); setPage(1); }}>
-          {Object.keys(OPERADORES).map((o) => (
-            <option key={o}>{o}</option>
-          ))}
-        </select>
-        <input
-          placeholder="Valor…"
-          value={fVal}
-          onChange={(e) => { setFVal(e.target.value); setPage(1); }}
-        />
-        {fVal && (
-          <button className="btn small ghost" onClick={() => setFVal('')}>Limpiar</button>
-        )}
+        <label className="outlined">
+          <span>Columna</span>
+          <select value={filtro.col} onChange={cambiarFiltro('col')}>
+            {columns.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
+          </select>
+        </label>
+        <label className="outlined">
+          <span>Operador</span>
+          <select value={filtro.op} onChange={cambiarFiltro('op')}>
+            {Object.keys(OPERADORES).map((o) => <option key={o}>{o}</option>)}
+          </select>
+        </label>
+        <label className="outlined">
+          <span>Valor</span>
+          <input placeholder="Filtrar valor" value={filtro.val} onChange={cambiarFiltro('val')} />
+        </label>
       </div>
 
       <table>
         <thead>
           <tr>
             {columns.map((c) => (
-              <th key={c.key} className="sortable" onClick={() => toggleSort(c.key)}>
-                {c.label}
-                {sort?.key === c.key ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : ''}
+              <th key={c.key} className={`sortable ${sort?.key === c.key ? 'sorted' : ''}`} onClick={() => toggleSort(c.key)}>
+                <span className="sort-arrow">{flecha(c.key)}</span> {c.label}
               </th>
             ))}
-            {actions && <th>Acciones</th>}
+            {actions && <th>acción</th>}
           </tr>
         </thead>
         <tbody>
@@ -103,18 +106,26 @@ export default function DataTable({ columns, rows, rowKey = 'id', actions, pageS
               {columns.map((c) => (
                 <td key={c.key}>{c.render ? c.render(r) : text(r, c)}</td>
               ))}
-              {actions && <td className="actions">{actions(r)}</td>}
+              {actions && <td><div className="actions">{actions(r)}</div></td>}
             </tr>
           ))}
         </tbody>
       </table>
 
       <div className="pager">
-        <span className="muted">{processed.length} registros · Página {current} de {pages}</span>
-        <div>
-          <button className="btn small ghost" disabled={current === 1} onClick={() => setPage(current - 1)}>‹ Anterior</button>
-          <button className="btn small ghost" disabled={current === pages} onClick={() => setPage(current + 1)}>Siguiente ›</button>
-        </div>
+        <label>
+          Filas por página:
+          <select value={size} onChange={(e) => { setSize(Number(e.target.value)); setPage(1); }}>
+            {TAMANOS.map((t) => <option key={t}>{t}</option>)}
+          </select>
+        </label>
+        <span>{total === 0 ? '0 de 0' : `${desde + 1}–${Math.min(desde + size, total)} de ${total}`}</span>
+        <button className="pager-btn" disabled={current === 1} onClick={() => setPage(current - 1)} aria-label="Página anterior">
+          <ChevronLeft />
+        </button>
+        <button className="pager-btn" disabled={current === pages} onClick={() => setPage(current + 1)} aria-label="Página siguiente">
+          <ChevronRight />
+        </button>
       </div>
     </div>
   );

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import DataTable from '../components/DataTable.jsx';
+import { DeleteIcon, EditIcon, IconButton } from '../components/Icons.jsx';
 import Modal from '../components/Modal.jsx';
+import Page from '../components/Page.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useData } from '../context/DataContext.jsx';
 import { ROLES, TURNOS } from '../services/constants.js';
@@ -32,7 +34,6 @@ export default function Empleados() {
   };
 
   const eliminar = async (emp) => {
-    if (emp.numero === user.numero) return alert('No puedes eliminar tu propio usuario.');
     if (!window.confirm(`¿Eliminar a ${emp.nombre} ${emp.apellido}?`)) return;
     try {
       await deleteEmpleado(emp.numero);
@@ -42,25 +43,28 @@ export default function Empleados() {
   };
 
   return (
-    <>
-      <div className="row between">
-        <h2>Empleados</h2>
-        <button className="btn" onClick={abrirNuevo}>Agregar empleado</button>
-      </div>
+    <Page title="Empleados" actions={<button className="btn" onClick={abrirNuevo}>Agregar empleado</button>}>
 
       <DataTable
         rowKey="numero"
         rows={empleados}
         columns={[
-          { key: 'numero', label: 'No. empleado' },
-          { key: 'nombre', label: 'Nombre' },
-          { key: 'apellido', label: 'Apellido' },
-          { key: 'turno', label: 'Turno' },
+          { key: 'numero', label: 'num. empleado' },
+          { key: 'nombre', label: 'nombre' },
+          { key: 'apellido', label: 'apellido' },
+          { key: 'turno', label: 'turno', render: (e) => <span className="chip">{e.turno}</span> },
         ]}
         actions={(e) => (
           <>
-            <button className="btn small ghost" onClick={() => abrirEditar(e)}>Editar</button>
-            <button className="btn small danger" onClick={() => eliminar(e)}>Eliminar</button>
+            <IconButton
+              title={e.numero === user.numero ? 'No puedes eliminar tu propio usuario' : 'Eliminar'}
+              tone="red"
+              disabled={e.numero === user.numero}
+              onClick={() => eliminar(e)}
+            >
+              <DeleteIcon />
+            </IconButton>
+            <IconButton title="Editar" tone="blue" onClick={() => abrirEditar(e)}><EditIcon /></IconButton>
           </>
         )}
       />
@@ -72,7 +76,7 @@ export default function Empleados() {
               <span>Número de empleado</span>
               <input value={form.numero} onChange={cambiar('numero')} disabled={editando} required />
             </label>
-            <div className="grid-2 tight">
+            <div className="grid-2">
               <label className="field">
                 <span>Nombre</span>
                 <input value={form.nombre} onChange={cambiar('nombre')} required />
@@ -82,7 +86,7 @@ export default function Empleados() {
                 <input value={form.apellido} onChange={cambiar('apellido')} required />
               </label>
             </div>
-            <div className="grid-2 tight">
+            <div className="grid-2">
               <label className="field">
                 <span>Turno</span>
                 <select value={form.turno} onChange={cambiar('turno')}>
@@ -108,6 +112,6 @@ export default function Empleados() {
           </form>
         </Modal>
       )}
-    </>
+    </Page>
   );
 }

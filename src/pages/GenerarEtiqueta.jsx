@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import Page from '../components/Page.jsx';
 import PdfViewer from '../components/PdfViewer.jsx';
 import PedidoSelector from '../components/PedidoSelector.jsx';
 import { useData } from '../context/DataContext.jsx';
@@ -43,49 +44,51 @@ export default function GenerarEtiqueta() {
   };
 
   return (
-    <>
-      <h2>Generar etiqueta</h2>
-      <div className="grid-2">
-        <section className="card">
+    <Page title="Generar etiquetas">
+      <div className="generar">
+        <h3>Genera etiqueta</h3>
+        <p className="muted">Llena los datos de la etiqueta</p>
+
+        <div className="form-lines">
           <PedidoSelector key={resetKey} lines={disponibles} value={pedidoId} onChange={(id) => { setPedidoId(id); setMsg(null); }} />
+          <label className="field">
+            <span>Caja</span>
+            <input value={sig?.caja ?? ''} readOnly placeholder="Automático" />
+          </label>
+          <label className="field">
+            <span>Piezas</span>
+            <input value={sig?.piezas ?? ''} readOnly placeholder="Automático" />
+          </label>
+        </div>
 
-          <div className="grid-2 tight">
-            <label className="field">
-              <span>Número de caja</span>
-              <input value={sig?.caja ?? ''} readOnly placeholder="Automático" />
-            </label>
-            <label className="field">
-              <span>Cantidad de piezas</span>
-              <input value={sig?.piezas ?? ''} readOnly placeholder="Automático" />
-            </label>
-          </div>
-
-          {pedido && (
-            <div className="progress-box">
-              <div className="row between small-text">
-                <span>Avance del pedido</span>
-                <span>{pedido.cajasGeneradas} de {pedido.totalCajas} cajas · {pedido.avance}%</span>
-              </div>
-              <div className="bar"><div style={{ width: `${pedido.avance}%` }} /></div>
+        {pedido && (
+          <div className="progress-box">
+            <div className="row between small-text">
+              <span>Avance del pedido</span>
+              <span>{pedido.cajasGeneradas} de {pedido.totalCajas} cajas · {pedido.avance}%</span>
             </div>
-          )}
+            <div className="bar"><div style={{ width: `${pedido.avance}%` }} /></div>
+          </div>
+        )}
 
-          {msg?.ok && <p className="alert ok">{msg.ok}</p>}
-          {msg?.err && <p className="alert err">{msg.err}</p>}
-          {!cargando && disponibles.length === 0 && (
-            <p className="alert err">No hay pedidos pendientes. Pide al administrador que importe pedidos.</p>
-          )}
+        {borrador ? (
+          <PdfViewer label={borrador} height={360} />
+        ) : (
+          <div className="placeholder">Selecciona cliente, pedido y producto para ver la etiqueta</div>
+        )}
 
-          <button className="btn full" disabled={!borrador || guardando} onClick={guardarEImprimir}>
+        {msg?.ok && <p className="alert ok">{msg.ok}</p>}
+        {msg?.err && <p className="alert err">{msg.err}</p>}
+        {!cargando && disponibles.length === 0 && (
+          <p className="alert err">No hay pedidos pendientes. Pide al administrador que importe pedidos.</p>
+        )}
+
+        <div className="center">
+          <button className="btn" disabled={!borrador || guardando} onClick={guardarEImprimir}>
             {guardando ? 'Guardando…' : 'Guardar e imprimir'}
           </button>
-        </section>
-
-        <section className="card">
-          <h3>Vista previa</h3>
-          {borrador ? <PdfViewer label={borrador} height={340} /> : <div className="placeholder">Selecciona cliente, pedido y producto para ver la etiqueta</div>}
-        </section>
+        </div>
       </div>
-    </>
+    </Page>
   );
 }

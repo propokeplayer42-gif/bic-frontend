@@ -2,7 +2,8 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './context/AuthContext.jsx';
 import Layout from './components/Layout.jsx';
-import ProtectedRoute, { homeFor } from './routes/ProtectedRoute.jsx';
+import ProtectedRoute from './routes/ProtectedRoute.jsx';
+import { MENU, homeFor } from './routes/menu.js';
 import Login from './pages/Login.jsx';
 import NotFound from './pages/NotFound.jsx';
 
@@ -14,14 +15,18 @@ const Pedidos = lazy(() => import('./pages/Pedidos.jsx'));
 const Empleados = lazy(() => import('./pages/Empleados.jsx'));
 const Etiquetas = lazy(() => import('./pages/Etiquetas.jsx'));
 
-/** Rutas de cada rol (RF-02, RNF-02). */
-const RUTAS = [
-  { path: '/generar', rol: 'Operador', Page: GenerarEtiqueta },
-  { path: '/reimpresiones', rol: 'Operador', Page: Reimpresiones },
-  { path: '/pedidos', rol: 'Administrador', Page: Pedidos },
-  { path: '/empleados', rol: 'Administrador', Page: Empleados },
-  { path: '/etiquetas', rol: 'Administrador', Page: Etiquetas },
-];
+const PAGINAS = {
+  '/generar': GenerarEtiqueta,
+  '/reimpresiones': Reimpresiones,
+  '/pedidos': Pedidos,
+  '/empleados': Empleados,
+  '/etiquetas': Etiquetas,
+};
+
+/** Rutas protegidas de cada rol, tomadas del menú (RF-02, RNF-02). */
+const RUTAS = Object.entries(MENU).flatMap(([rol, items]) =>
+  items.map(({ path }) => ({ path, rol, Page: PAGINAS[path] }))
+);
 
 function RootRedirect() {
   const { user } = useAuth();

@@ -29,7 +29,7 @@ La URL de la API es `VITE_API_URL` (por defecto `http://localhost:4000/api`). Pa
 
 ## Recorrido para probarlo
 
-1. Como **Administrador (1000)** → **Pedidos** → **Importar Excel / CSV** → elige `ejemplos/pedidos-ejemplo.csv`.
+1. Como **Administrador (1000)** → **Pedidos** → **Importar pedidos** → elige `ejemplos/pedidos-ejemplo.csv`.
 2. En **Empleados** agrega o edita empleados.
 3. Cierra sesión y entra como **Operador (1001)** → **Generar etiqueta**: cliente → pedido → producto, revisa la
    vista previa en PDF y pulsa **Guardar e imprimir**. Repite hasta terminar el pedido.
@@ -40,14 +40,18 @@ La URL de la API es `VITE_API_URL` (por defecto `http://localhost:4000/api`). Pa
 
 ```
 src/
-├── main.jsx · App.jsx            router y rutas
-├── routes/ProtectedRoute.jsx     autenticación y rol por ruta
+├── main.jsx · App.jsx            arranque, router y carga diferida de pantallas
+├── routes/                       menu.js (menú y pantalla de inicio por rol) · ProtectedRoute (sesión y rol)
 ├── context/                      AuthContext (sesión + JWT) · DataContext (datos desde la API)
 ├── services/                     api.js (fetch + token) · authService · pdf (jsPDF) · excel (SheetJS)
-├── components/                   Layout, DataTable, Modal, PdfViewer, PedidoSelector, LabelsTable
-└── pages/                        Login, GenerarEtiqueta, Reimpresiones, Pedidos, Empleados, Etiquetas
+├── components/                   Layout, Page, DataTable, Modal, PdfViewer, PedidoSelector, LabelsTable, Icons
+├── pages/                        Login, GenerarEtiqueta, Reimpresiones, Pedidos, Empleados, Etiquetas
+└── index.css                     estilos (basados en el prototipo de Figma)
 ejemplos/pedidos-ejemplo.csv      archivo para probar la importación
 ```
+
+Para agregar una pantalla: crea la página en `pages/`, agrégala al menú del rol en `routes/menu.js`
+y a `PAGINAS` en `App.jsx`.
 
 | Ruta | Rol |
 | --- | --- |
