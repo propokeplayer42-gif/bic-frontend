@@ -77,8 +77,10 @@ export default function GenerarEtiqueta() {
           <div className="placeholder">Selecciona cliente, pedido y producto para ver la etiqueta</div>
         )}
 
-        {msg?.ok && <p className="alert ok">{msg.ok}</p>}
-        {msg?.err && <p className="alert err">{msg.err}</p>}
+        <div aria-live="polite">
+          {msg?.ok && <p className="alert ok">{msg.ok}</p>}
+          {msg?.err && <p className="alert err">{msg.err}</p>}
+        </div>
         {!cargando && disponibles.length === 0 && (
           <p className="alert err">No hay pedidos pendientes. Pide al administrador que importe pedidos.</p>
         )}

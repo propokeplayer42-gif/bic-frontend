@@ -36,10 +36,13 @@ export default function Login() {
           <label className="field">
             <span>Usuario</span>
             <input
+              name="usuario"
               value={numero}
               onChange={(e) => setNumero(e.target.value)}
-              placeholder="Ingresa el número de empleado"
+              placeholder="Número de empleado, p. ej. 1001…"
               autoComplete="username"
+              spellCheck={false}
+              autoCapitalize="off"
               autoFocus
               required
             />
@@ -48,14 +51,15 @@ export default function Login() {
             <span>Contraseña</span>
             <input
               type="password"
+              name="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Ingresa la contraseña"
+              placeholder="Tu contraseña…"
               autoComplete="current-password"
               required
             />
           </label>
-          {error && <p className="alert err">{error}</p>}
+          {error && <p className="alert err" role="alert">{error}</p>}
         </div>
         <div className="login-foot">
           <button className="btn" disabled={cargando}>{cargando ? 'Entrando…' : 'Iniciar sesión'}</button>

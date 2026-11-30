@@ -1,10 +1,7 @@
-const p2 = (n) => String(n).padStart(2, '0');
+const FECHA = new Intl.DateTimeFormat('es-MX', { dateStyle: 'short', timeStyle: 'short' });
 
-export const fmtFecha = (iso) => {
-  if (!iso) return '';
-  const d = new Date(iso);
-  return `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
-};
+/** Fecha y hora local, p. ej. "30/11/26, 14:05". */
+export const fmtFecha = (iso) => (iso ? FECHA.format(new Date(iso)) : '');
 
 /** Normaliza encabezados de Excel: sin acentos, minúsculas, espacios -> "_" */
 export const norm = (s) =>

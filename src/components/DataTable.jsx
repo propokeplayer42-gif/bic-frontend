@@ -80,7 +80,15 @@ export default function DataTable({ columns, rows, rowKey = 'id', actions, pageS
         </label>
         <label className="outlined">
           <span>Valor</span>
-          <input placeholder="Filtrar valor" value={filtro.val} onChange={cambiarFiltro('val')} />
+          <input
+            type="search"
+            name="filtro"
+            placeholder="Escribe para filtrar…"
+            autoComplete="off"
+            spellCheck={false}
+            value={filtro.val}
+            onChange={cambiarFiltro('val')}
+          />
         </label>
       </div>
 
@@ -88,8 +96,15 @@ export default function DataTable({ columns, rows, rowKey = 'id', actions, pageS
         <thead>
           <tr>
             {columns.map((c) => (
-              <th key={c.key} className={`sortable ${sort?.key === c.key ? 'sorted' : ''}`} onClick={() => toggleSort(c.key)}>
-                <span className="sort-arrow">{flecha(c.key)}</span> {c.label}
+              <th
+                key={c.key}
+                className={sort?.key === c.key ? 'sorted' : ''}
+                aria-sort={sort?.key === c.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
+              >
+                <button type="button" className="sort-btn" onClick={() => toggleSort(c.key)}>
+                  <span className="sort-arrow" aria-hidden="true">{flecha(c.key)}</span>
+                  {c.label}
+                </button>
               </th>
             ))}
             {actions && <th>acción</th>}
@@ -119,7 +134,7 @@ export default function DataTable({ columns, rows, rowKey = 'id', actions, pageS
             {TAMANOS.map((t) => <option key={t}>{t}</option>)}
           </select>
         </label>
-        <span>{total === 0 ? '0 de 0' : `${desde + 1}–${Math.min(desde + size, total)} de ${total}`}</span>
+        <span aria-live="polite">{total === 0 ? '0 de 0' : `${desde + 1}–${Math.min(desde + size, total)} de ${total}`}</span>
         <button className="pager-btn" disabled={current === 1} onClick={() => setPage(current - 1)} aria-label="Página anterior">
           <ChevronLeft />
         </button>

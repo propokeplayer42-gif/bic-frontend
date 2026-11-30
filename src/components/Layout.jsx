@@ -19,8 +19,16 @@ export default function Layout() {
 
   return (
     <div className="app">
+      <a className="skip-link" href="#contenido">Saltar al contenido</a>
       <header className="topbar">
-        <button className="topbar-menu" onClick={() => setMenuAbierto((v) => !v)} aria-label="Mostrar u ocultar el menú">
+        <button
+          type="button"
+          className="topbar-menu"
+          onClick={() => setMenuAbierto((v) => !v)}
+          aria-label={menuAbierto ? 'Ocultar el menú' : 'Mostrar el menú'}
+          aria-expanded={menuAbierto}
+          aria-controls="menu-lateral"
+        >
           <MenuIcon />
         </button>
         <h1>Empresa BIC control de etiquetas</h1>
@@ -28,7 +36,7 @@ export default function Layout() {
 
       <div className="body">
         {menuAbierto && (
-          <aside className="sidebar">
+          <aside className="sidebar" id="menu-lateral">
             <div className="user-box">
               <span className="user-icon"><UserIcon /></span>
               <div>
@@ -45,7 +53,7 @@ export default function Layout() {
           </aside>
         )}
 
-        <main className="content">
+        <main className="content" id="contenido" tabIndex={-1}>
           {loadError && (
             <div className="alert err row between">
               <span>{loadError}</span>

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import DataTable from '../components/DataTable.jsx';
 import { DeleteIcon, IconButton } from '../components/Icons.jsx';
 import Page from '../components/Page.jsx';
@@ -32,6 +33,7 @@ export default function Pedidos() {
   const { pedidosView, importPedidos, deletePedido } = useData();
   const inputRef = useRef(null);
   const [resultado, setResultado] = useState(null);
+  const [porEliminar, setPorEliminar] = useState(null);
 
   const importar = async (e) => {
     const file = e.target.files?.[0];
@@ -42,15 +44,6 @@ export default function Pedidos() {
       setResultado(await importPedidos(filas));
     } catch (err) {
       setResultado({ agregados: 0, omitidos: 0, errores: [err.message || 'No se pudo leer el archivo. Usa un Excel (.xlsx) o CSV válido.'] });
-    }
-  };
-
-  const eliminar = async (p) => {
-    if (!window.confirm(`¿Eliminar el pedido ${p.numero} (${p.cliente} · ${p.producto})?`)) return;
-    try {
-      await deletePedido(p.id);
-    } catch (err) {
-      alert(err.message);
     }
   };
 
@@ -66,7 +59,7 @@ export default function Pedidos() {
       }
     >
       {resultado && (
-        <div className={`alert ${resultado.errores.length ? 'err' : 'ok'}`}>
+        <div className={`alert ${resultado.errores.length ? 'err' : 'ok'}`} role="status">
           <strong>
             Importación: {resultado.agregados} pedido(s) agregado(s)
             {resultado.omitidos ? `, ${resultado.omitidos} omitido(s) por duplicado` : ''}.
@@ -87,12 +80,21 @@ export default function Pedidos() {
             title={p.estatus === 'No iniciado' ? 'Eliminar' : 'Solo se eliminan pedidos no iniciados'}
             tone="red"
             disabled={p.estatus !== 'No iniciado'}
-            onClick={() => eliminar(p)}
+            onClick={() => setPorEliminar(p)}
           >
             <DeleteIcon />
           </IconButton>
         )}
       />
+
+      {porEliminar && (
+        <ConfirmDialog
+          title="Eliminar pedido"
+          message={`¿Eliminar el pedido ${porEliminar.numero} (${porEliminar.cliente} · ${porEliminar.producto})?`}
+          onConfirm={() => deletePedido(porEliminar.id)}
+          onClose={() => setPorEliminar(null)}
+        />
+      )}
 
       <p className="muted small-text">
         Columnas del archivo: pedido, cliente, producto, cantidad y piezas_por_caja (opcional, 50 por defecto).

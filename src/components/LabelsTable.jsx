@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import DataTable from './DataTable.jsx';
 import { DeleteIcon, EditIcon, IconButton, PrintIcon, ViewIcon } from './Icons.jsx';
+import ConfirmDialog from './ConfirmDialog.jsx';
 import Modal from './Modal.jsx';
 import PdfViewer from './PdfViewer.jsx';
 import PedidoSelector from './PedidoSelector.jsx';
@@ -18,6 +19,7 @@ export default function LabelsTable({ allowDelete = false, printLabel = 'Imprimi
   const { etiquetasView, pedidosView, updateEtiqueta, deleteEtiqueta, registrarReimpresion } = useData();
   const [ver, setVer] = useState(null);
   const [editar, setEditar] = useState(null);
+  const [porEliminar, setPorEliminar] = useState(null);
 
   const columns = [
     { key: 'id', label: 'ID etiqueta' },
@@ -35,15 +37,6 @@ export default function LabelsTable({ allowDelete = false, printLabel = 'Imprimi
     registrarReimpresion(e.id).catch(() => {}); // RF-21: queda en la bitácora
   };
 
-  const eliminar = async (e) => {
-    if (!window.confirm(`¿Eliminar la etiqueta ${e.id} (pedido ${e.pedido}, caja ${e.caja})?`)) return;
-    try {
-      await deleteEtiqueta(e.id);
-    } catch (err) {
-      alert(err.message);
-    }
-  };
-
   return (
     <>
       <DataTable
@@ -56,7 +49,7 @@ export default function LabelsTable({ allowDelete = false, printLabel = 'Imprimi
             <IconButton title="Editar" tone="blue" onClick={() => setEditar(e)}><EditIcon /></IconButton>
             <IconButton title="Ver" onClick={() => setVer(e)}><ViewIcon /></IconButton>
             {allowDelete && enTurno(e, user) && (
-              <IconButton title="Eliminar" tone="red" onClick={() => eliminar(e)}><DeleteIcon /></IconButton>
+              <IconButton title="Eliminar" tone="red" onClick={() => setPorEliminar(e)}><DeleteIcon /></IconButton>
             )}
           </>
         )}
@@ -70,6 +63,15 @@ export default function LabelsTable({ allowDelete = false, printLabel = 'Imprimi
             <button className="btn" onClick={() => imprimir(ver)}>{printLabel}</button>
           </div>
         </Modal>
+      )}
+
+      {porEliminar && (
+        <ConfirmDialog
+          title="Eliminar etiqueta"
+          message={`¿Eliminar la etiqueta ${porEliminar.id} (pedido ${porEliminar.pedido}, caja ${porEliminar.caja})? Quedará registrado en el historial.`}
+          onConfirm={() => deleteEtiqueta(porEliminar.id)}
+          onClose={() => setPorEliminar(null)}
+        />
       )}
 
       {editar && (
@@ -104,7 +106,7 @@ function EditarModal({ etiqueta, lines, onClose, onSave }) {
       <p className="muted small-text">
         Si cambias el pedido o el producto, la caja y las piezas se vuelven a asignar en automático.
       </p>
-      {error && <p className="alert err">{error}</p>}
+      {error && <p className="alert err" role="alert">{error}</p>}
       <div className="row end">
         <button className="btn ghost" onClick={onClose}>Cancelar</button>
         <button className="btn" onClick={guardar}>Guardar cambios</button>
