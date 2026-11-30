@@ -1,14 +1,27 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './context/AuthContext.jsx';
 import Layout from './components/Layout.jsx';
 import ProtectedRoute, { homeFor } from './routes/ProtectedRoute.jsx';
 import Login from './pages/Login.jsx';
-import GenerarEtiqueta from './pages/GenerarEtiqueta.jsx';
-import Reimpresiones from './pages/Reimpresiones.jsx';
-import Pedidos from './pages/Pedidos.jsx';
-import Empleados from './pages/Empleados.jsx';
-import Etiquetas from './pages/Etiquetas.jsx';
 import NotFound from './pages/NotFound.jsx';
+
+// Cada pantalla se descarga solo cuando se abre: el login carga rápido y
+// jsPDF / SheetJS (las librerías pesadas) no se bajan hasta que hacen falta.
+const GenerarEtiqueta = lazy(() => import('./pages/GenerarEtiqueta.jsx'));
+const Reimpresiones = lazy(() => import('./pages/Reimpresiones.jsx'));
+const Pedidos = lazy(() => import('./pages/Pedidos.jsx'));
+const Empleados = lazy(() => import('./pages/Empleados.jsx'));
+const Etiquetas = lazy(() => import('./pages/Etiquetas.jsx'));
+
+/** Rutas de cada rol (RF-02, RNF-02). */
+const RUTAS = [
+  { path: '/generar', rol: 'Operador', Page: GenerarEtiqueta },
+  { path: '/reimpresiones', rol: 'Operador', Page: Reimpresiones },
+  { path: '/pedidos', rol: 'Administrador', Page: Pedidos },
+  { path: '/empleados', rol: 'Administrador', Page: Empleados },
+  { path: '/etiquetas', rol: 'Administrador', Page: Etiquetas },
+];
 
 function RootRedirect() {
   const { user } = useAuth();
@@ -28,48 +41,19 @@ export default function App() {
           </ProtectedRoute>
         }
       >
-        {/* Operador */}
-        <Route
-          path="/generar"
-          element={
-            <ProtectedRoute roles={['Operador']}>
-              <GenerarEtiqueta />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/reimpresiones"
-          element={
-            <ProtectedRoute roles={['Operador']}>
-              <Reimpresiones />
-            </ProtectedRoute>
-          }
-        />
-        {/* Administrador */}
-        <Route
-          path="/pedidos"
-          element={
-            <ProtectedRoute roles={['Administrador']}>
-              <Pedidos />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/empleados"
-          element={
-            <ProtectedRoute roles={['Administrador']}>
-              <Empleados />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/etiquetas"
-          element={
-            <ProtectedRoute roles={['Administrador']}>
-              <Etiquetas />
-            </ProtectedRoute>
-          }
-        />
+        {RUTAS.map(({ path, rol, Page }) => (
+          <Route
+            key={path}
+            path={path}
+            element={
+              <ProtectedRoute roles={[rol]}>
+                <Suspense fallback={<p className="muted">Cargando…</p>}>
+                  <Page />
+                </Suspense>
+              </ProtectedRoute>
+            }
+          />
+        ))}
       </Route>
 
       <Route path="*" element={<NotFound />} />

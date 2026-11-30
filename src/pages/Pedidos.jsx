@@ -15,13 +15,13 @@ export default function Pedidos() {
   const importar = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    e.target.value = ''; // permite volver a elegir el mismo archivo
     try {
       const filas = await leerPedidosArchivo(file);
-      setResultado(importPedidos(filas));
+      setResultado(await importPedidos(filas));
     } catch (err) {
       setResultado({ agregados: 0, omitidos: 0, errores: [err.message || 'No se pudo leer el archivo. Usa un Excel (.xlsx) o CSV válido.'] });
     }
-    e.target.value = '';
   };
 
   const eliminar = async (p) => {

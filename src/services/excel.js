@@ -1,6 +1,5 @@
 import * as XLSX from 'xlsx';
 import { fmtFecha, norm } from '../utils/format.js';
-import { PIEZAS_POR_CAJA_DEFAULT } from './constants.js';
 
 const pick = (obj, ...keys) => {
   for (const k of keys) if (obj[k] !== undefined && obj[k] !== '') return obj[k];
@@ -22,7 +21,7 @@ export async function leerPedidosArchivo(file) {
       cliente: String(pick(n, 'cliente')).trim(),
       producto: String(pick(n, 'producto', 'color')).trim().toLowerCase(),
       cantidad: Number(pick(n, 'cantidad')),
-      piezasPorCaja: ppc === '' ? PIEZAS_POR_CAJA_DEFAULT : Number(ppc),
+      piezasPorCaja: ppc === '' ? undefined : Number(ppc), // vacío: el backend usa 50
     };
   });
 }

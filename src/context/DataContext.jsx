@@ -55,8 +55,14 @@ export function DataProvider({ children }) {
   useEffect(() => {
     refresh();
     if (!numero) return undefined;
-    const t = setInterval(() => refresh({ silent: true }), POLL_MS);
-    return () => clearInterval(t);
+    // Solo se refresca con la pestaña visible; al volver a ella se actualiza de inmediato.
+    const tick = () => document.visibilityState === 'visible' && refresh({ silent: true });
+    const t = setInterval(tick, POLL_MS);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener('visibilitychange', tick);
+    };
   }, [refresh, numero]);
 
   /** Siguiente caja y piezas de un pedido (las calcula el backend), o null si ya está completo. */
