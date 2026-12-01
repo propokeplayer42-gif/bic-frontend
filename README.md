@@ -3,6 +3,8 @@
 Aplicación web (React + Vite) del **Sistema BIC (control de etiquetas)**, en español y pensada para escritorio.
 Necesita el backend, que está en el repositorio **bic-backend**.
 
+![Arquitectura del Sistema BIC](docs/arquitectura.png)
+
 ## Cómo correrlo (tutorial)
 
 Requisitos: **Node.js 20.6 o superior** y VS Code.
@@ -29,25 +31,29 @@ La URL de la API es `VITE_API_URL` (por defecto `http://localhost:4000/api`). Pa
 
 ## Recorrido para probarlo
 
-1. Como **Administrador (1000)** → **Pedidos** → **Importar Excel / CSV** → elige `ejemplos/pedidos-ejemplo.csv`.
+1. Como **Administrador (1000)** → **Pedidos** → **Importar pedidos** → elige `ejemplos/pedidos-ejemplo.csv`.
 2. En **Empleados** agrega o edita empleados.
 3. Cierra sesión y entra como **Operador (1001)** → **Generar etiqueta**: cliente → pedido → producto, revisa la
    vista previa en PDF y pulsa **Guardar e imprimir**. Repite hasta terminar el pedido.
-4. **Reimpresiones**: reimprime, ve, edita o elimina tus etiquetas y descarga el **reporte del turno** (Excel).
+4. **Reimpresiones**: reimprime, ve o edita etiquetas, elimina las tuyas del turno y descarga el **reporte del turno** (Excel).
 5. Como administrador, **Pedidos** muestra el avance y el estatus; **Etiquetas** exporta a Excel y muestra el historial de cambios.
 
 ## Estructura
 
 ```
 src/
-├── main.jsx · App.jsx            router y rutas
-├── routes/ProtectedRoute.jsx     autenticación y rol por ruta
+├── main.jsx · App.jsx            arranque, router y carga diferida de pantallas
+├── routes/                       menu.js (menú y pantalla de inicio por rol) · ProtectedRoute (sesión y rol)
 ├── context/                      AuthContext (sesión + JWT) · DataContext (datos desde la API)
-├── services/                     api.js (fetch + token) · authService · pdf (jsPDF) · excel (SheetJS)
-├── components/                   Layout, DataTable, Modal, PdfViewer, PedidoSelector, LabelsTable
-└── pages/                        Login, GenerarEtiqueta, Reimpresiones, Pedidos, Empleados, Etiquetas
+├── services/                     api.js (fetch + token) · session.js (sesión guardada) · pdf (jsPDF) · excel (SheetJS)
+├── components/                   Layout, Page, DataTable, Modal, ConfirmDialog, PdfViewer, PedidoSelector, LabelsTable, Icons
+├── pages/                        Login, GenerarEtiqueta, Reimpresiones, Pedidos, Empleados, Etiquetas
+└── index.css                     estilos (basados en el prototipo de Figma)
 ejemplos/pedidos-ejemplo.csv      archivo para probar la importación
 ```
+
+Para agregar una pantalla: crea la página en `pages/`, agrégala al menú del rol en `routes/menu.js`
+y a `PAGINAS` en `App.jsx`.
 
 | Ruta | Rol |
 | --- | --- |

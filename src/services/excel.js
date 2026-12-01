@@ -1,13 +1,23 @@
 import * as XLSX from 'xlsx';
-import { fmtFecha, norm } from '../utils/format.js';
-import { PIEZAS_POR_CAJA_DEFAULT } from './constants.js';
+import { fmtFecha } from '../utils/format.js';
+
+const norm = (s) =>
+  String(s ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, '_');
 
 const pick = (obj, ...keys) => {
   for (const k of keys) if (obj[k] !== undefined && obj[k] !== '') return obj[k];
   return '';
 };
 
-/** RF-12: lee un .xlsx / .xls / .csv y devuelve filas normalizadas de pedidos. */
+/**
+ * RF-12: lee un .xlsx / .xls / .csv y devuelve las filas de pedidos tal como vienen.
+ * Solo reconoce los encabezados; limpiar y validar los valores lo hace el backend.
+ */
 export async function leerPedidosArchivo(file) {
   const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
   const hoja = wb.Sheets[wb.SheetNames[0]];
@@ -16,13 +26,12 @@ export async function leerPedidosArchivo(file) {
   return crudo.map((fila) => {
     const n = {};
     Object.keys(fila).forEach((k) => (n[norm(k)] = fila[k]));
-    const ppc = pick(n, 'piezas_por_caja', 'piezas_caja', 'piezas');
     return {
-      numero: String(pick(n, 'pedido', 'numero_de_pedido', 'numero_pedido', 'no_pedido')).trim(),
-      cliente: String(pick(n, 'cliente')).trim(),
-      producto: String(pick(n, 'producto', 'color')).trim().toLowerCase(),
-      cantidad: Number(pick(n, 'cantidad')),
-      piezasPorCaja: ppc === '' ? PIEZAS_POR_CAJA_DEFAULT : Number(ppc),
+      numero: pick(n, 'pedido', 'numero_de_pedido', 'numero_pedido', 'no_pedido'),
+      cliente: pick(n, 'cliente'),
+      producto: pick(n, 'producto', 'color'),
+      cantidad: pick(n, 'cantidad'),
+      piezasPorCaja: pick(n, 'piezas_por_caja', 'piezas_caja', 'piezas'),
     };
   });
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { homeFor } from '../routes/ProtectedRoute.jsx';
+import { homeFor } from '../routes/menu.js';
 
 export default function Login() {
   const { user, login } = useAuth();
@@ -30,22 +30,40 @@ export default function Login() {
 
   return (
     <div className="login-page">
-      <div className="topbar">Empresa BIC control de etiquetas</div>
       <form className="login-card" onSubmit={enviar}>
-        <h2>Iniciar sesión</h2>
-        <label className="field">
-          <span>Número de empleado</span>
-          <input value={numero} onChange={(e) => setNumero(e.target.value)} autoFocus required />
-        </label>
-        <label className="field">
-          <span>Contraseña</span>
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-        </label>
-        {error && <p className="alert err">{error}</p>}
-        <button className="btn full" disabled={cargando}>{cargando ? 'Entrando…' : 'Entrar'}</button>
-        <p className="muted small-text">
-          Usuarios iniciales — Administrador: 1000 / admin123 · Operador: 1001 / oper123
-        </p>
+        <h2>Iniciar sesión a sistema de control de etiquetas</h2>
+        <div className="login-body">
+          <label className="field">
+            <span>Usuario</span>
+            <input
+              name="usuario"
+              value={numero}
+              onChange={(e) => setNumero(e.target.value)}
+              placeholder="Número de empleado, p. ej. 1001…"
+              autoComplete="username"
+              spellCheck={false}
+              autoCapitalize="off"
+              autoFocus
+              required
+            />
+          </label>
+          <label className="field">
+            <span>Contraseña</span>
+            <input
+              type="password"
+              name="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Tu contraseña…"
+              autoComplete="current-password"
+              required
+            />
+          </label>
+          {error && <p className="alert err" role="alert">{error}</p>}
+        </div>
+        <div className="login-foot">
+          <button className="btn" disabled={cargando}>{cargando ? 'Entrando…' : 'Iniciar sesión'}</button>
+        </div>
       </form>
     </div>
   );

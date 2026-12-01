@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
+import Page from '../components/Page.jsx';
 import PdfViewer from '../components/PdfViewer.jsx';
 import PedidoSelector from '../components/PedidoSelector.jsx';
 import { useData } from '../context/DataContext.jsx';
@@ -6,35 +7,38 @@ import { labelPdfUrl, printPdfUrl } from '../services/pdf.js';
 
 /** RF-04 a RF-08: seleccionar, generar caja/piezas en automático, vista previa PDF, guardar e imprimir. */
 export default function GenerarEtiqueta() {
-  const { pedidosView, siguiente, addEtiqueta, cargando } = useData();
+  const { pedidosView, addEtiqueta, cargando } = useData();
   const [pedidoId, setPedidoId] = useState(null);
   const [guardando, setGuardando] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [msg, setMsg] = useState(null);
+  const [terminado, setTerminado] = useState(false);
 
   const disponibles = pedidosView.filter((p) => p.estatus !== 'Terminado');
-  const pedido = pedidosView.find((p) => p.id === pedidoId);
-  const sig = pedidoId ? siguiente(pedidoId) : null;
+  const pedido = disponibles.find((p) => p.id === pedidoId);
 
-  const borrador = useMemo(
-    () =>
-      pedido && sig
-        ? { caja: sig.caja, piezas: sig.piezas, producto: pedido.producto, cliente: pedido.cliente, pedido: pedido.numero }
-        : null,
-    [pedido, sig?.caja, sig?.piezas] // eslint-disable-line react-hooks/exhaustive-deps
-  );
+  // Cuando el pedido elegido se termina (con esta etiqueta o la de otro operador), se limpia la selección.
+  useEffect(() => {
+    if (pedidoId === null || pedido) return;
+    setPedidoId(null);
+    setResetKey((k) => k + 1);
+    setTerminado(true);
+  }, [pedidoId, pedido]);
+
+  const borrador = pedido && {
+    caja: pedido.siguienteCaja,
+    piezas: pedido.siguientePiezas,
+    producto: pedido.producto,
+    cliente: pedido.cliente,
+    pedido: pedido.numero,
+  };
 
   const guardarEImprimir = async () => {
     setGuardando(true);
     try {
       const nueva = await addEtiqueta(pedidoId);
       printPdfUrl(labelPdfUrl(nueva));
-      const terminado = pedido.cajasGeneradas + 1 >= pedido.totalCajas;
-      setMsg({ ok: `Etiqueta de la caja ${nueva.caja} guardada e impresa.${terminado ? ' ¡Pedido terminado!' : ''}` });
-      if (terminado) {
-        setPedidoId(null);
-        setResetKey((k) => k + 1);
-      }
+      setMsg({ ok: `Etiqueta de la caja ${nueva.caja} guardada e impresa.` });
     } catch (e) {
       setMsg({ err: e.message });
     } finally {
@@ -43,49 +47,53 @@ export default function GenerarEtiqueta() {
   };
 
   return (
-    <>
-      <h2>Generar etiqueta</h2>
-      <div className="grid-2">
-        <section className="card">
-          <PedidoSelector key={resetKey} lines={disponibles} value={pedidoId} onChange={(id) => { setPedidoId(id); setMsg(null); }} />
+    <Page title="Generar etiquetas">
+      <div className="generar">
+        <h3>Genera etiqueta</h3>
+        <p className="muted">Llena los datos de la etiqueta</p>
 
-          <div className="grid-2 tight">
-            <label className="field">
-              <span>Número de caja</span>
-              <input value={sig?.caja ?? ''} readOnly placeholder="Automático" />
-            </label>
-            <label className="field">
-              <span>Cantidad de piezas</span>
-              <input value={sig?.piezas ?? ''} readOnly placeholder="Automático" />
-            </label>
-          </div>
+        <div className="form-lines">
+          <PedidoSelector key={resetKey} lines={disponibles} value={pedidoId} onChange={(id) => { setPedidoId(id); setMsg(null); setTerminado(false); }} />
+          <label className="field">
+            <span>Caja</span>
+            <input value={pedido?.siguienteCaja ?? ''} readOnly placeholder="Automático" />
+          </label>
+          <label className="field">
+            <span>Piezas</span>
+            <input value={pedido?.siguientePiezas ?? ''} readOnly placeholder="Automático" />
+          </label>
+        </div>
 
-          {pedido && (
-            <div className="progress-box">
-              <div className="row between small-text">
-                <span>Avance del pedido</span>
-                <span>{pedido.cajasGeneradas} de {pedido.totalCajas} cajas · {pedido.avance}%</span>
-              </div>
-              <div className="bar"><div style={{ width: `${pedido.avance}%` }} /></div>
+        {pedido && (
+          <div className="progress-box">
+            <div className="row between small-text">
+              <span>Avance del pedido</span>
+              <span>{pedido.cajasGeneradas} de {pedido.totalCajas} cajas · {pedido.avance}%</span>
             </div>
-          )}
+            <div className="bar"><div style={{ width: `${pedido.avance}%` }} /></div>
+          </div>
+        )}
 
-          {msg?.ok && <p className="alert ok">{msg.ok}</p>}
+        {borrador ? (
+          <PdfViewer label={borrador} height={360} />
+        ) : (
+          <div className="placeholder">Selecciona cliente, pedido y producto para ver la etiqueta</div>
+        )}
+
+        <div aria-live="polite">
+          {(msg?.ok || terminado) && <p className="alert ok">{[msg?.ok, terminado && '¡Pedido terminado!'].filter(Boolean).join(' ')}</p>}
           {msg?.err && <p className="alert err">{msg.err}</p>}
-          {!cargando && disponibles.length === 0 && (
-            <p className="alert err">No hay pedidos pendientes. Pide al administrador que importe pedidos.</p>
-          )}
+        </div>
+        {!cargando && disponibles.length === 0 && (
+          <p className="alert err">No hay pedidos pendientes. Pide al administrador que importe pedidos.</p>
+        )}
 
-          <button className="btn full" disabled={!borrador || guardando} onClick={guardarEImprimir}>
+        <div className="center">
+          <button className="btn" disabled={!borrador || guardando} onClick={guardarEImprimir}>
             {guardando ? 'Guardando…' : 'Guardar e imprimir'}
           </button>
-        </section>
-
-        <section className="card">
-          <h3>Vista previa</h3>
-          {borrador ? <PdfViewer label={borrador} height={340} /> : <div className="placeholder">Selecciona cliente, pedido y producto para ver la etiqueta</div>}
-        </section>
+        </div>
       </div>
-    </>
+    </Page>
   );
 }

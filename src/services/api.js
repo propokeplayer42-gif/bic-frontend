@@ -1,4 +1,4 @@
-import { SESSION_KEY } from './constants.js';
+import { leerSesion } from './session.js';
 
 const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -8,13 +8,7 @@ export const setUnauthorizedHandler = (fn) => {
   onUnauthorized = fn;
 };
 
-const getToken = () => {
-  try {
-    return JSON.parse(localStorage.getItem(SESSION_KEY))?.token ?? null;
-  } catch {
-    return null;
-  }
-};
+const getToken = () => leerSesion()?.token ?? null;
 
 async function request(method, path, body) {
   const token = getToken();
