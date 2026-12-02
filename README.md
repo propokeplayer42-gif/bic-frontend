@@ -65,3 +65,14 @@ Formato del Excel/CSV de pedidos: `pedido, cliente, producto, cantidad, piezas_p
 por defecto 50). También hay una plantilla descargable en la pantalla de Pedidos.
 
 Para compilar: `npm run build` (genera `dist/`).
+
+## Publicarlo en AWS (Docker)
+
+El repositorio incluye `Dockerfile` (compila con Node y sirve con Nginx), `nginx.conf` y `docker-compose.yml`:
+
+```bash
+docker compose up -d --build      # sirve la app en el puerto 80
+```
+
+La URL de la API se compila dentro de la imagen (`VITE_API_URL`, por defecto `https://cepecito-be.jorgeup.fun/api`).
+La guía completa (crear la VM en EC2, instalar Docker, Cloudflare con SSL *Flexible*) está en **[DEPLOY.md](DEPLOY.md)**.
