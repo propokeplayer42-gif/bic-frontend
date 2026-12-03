@@ -32,6 +32,7 @@ export default function Layout() {
           <MenuIcon />
         </button>
         <h1>Empresa BIC control de etiquetas</h1>
+        <button type="button" className="topbar-logout" onClick={salir}>Cerrar sesión</button>
       </header>
 
       <div className="body">
