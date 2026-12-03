@@ -63,7 +63,14 @@ docker compose ps                  # web debe estar "Up (healthy)"
 curl -I http://localhost           # → HTTP/1.1 200 OK
 ```
 
-Si tu backend tiene otro subdominio, antes de compilar crea el archivo `.env` con `VITE_API_URL=https://TU-BACKEND/api`.
+Si tu backend tiene otro subdominio o quieres otro tiempo de cierre de sesión por inactividad (por defecto 5 minutos), antes de compilar crea el archivo `.env` junto a `docker-compose.yml`:
+
+```
+VITE_API_URL=https://TU-BACKEND/api
+VITE_INACTIVITY_MINUTES=5
+```
+
+Estos valores se compilan dentro de la app: si los cambias después, ejecuta `docker compose up -d --build`.
 
 ## 4. Cloudflare
 

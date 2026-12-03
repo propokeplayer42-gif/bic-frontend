@@ -5,6 +5,8 @@ services:
       args:
         # Dirección pública del backend (se compila dentro de la app)
         VITE_API_URL: ${VITE_API_URL:-https://cepecito-be.jorgeup.fun/api}
+        # Minutos sin actividad antes de cerrar la sesión (se lee del .env)
+        VITE_INACTIVITY_MINUTES: ${VITE_INACTIVITY_MINUTES:-5}
     image: bic-frontend
     restart: unless-stopped
     ports:
