@@ -66,8 +66,8 @@ y a `PAGINAS` en `App.jsx`.
 | `/generar`, `/reimpresiones` | Operador |
 | `/pedidos`, `/empleados`, `/etiquetas` | Administrador |
 
-Formato del Excel/CSV de pedidos: `pedido, cliente, producto, cantidad, piezas_por_caja` (la última es opcional,
-por defecto 50). También hay una plantilla descargable en la pantalla de Pedidos.
+Formato del Excel/CSV de pedidos (el mismo del ejemplo del profe): `id_pedido, id_cliente, cliente, producto, cantidad`.
+Se puede agregar `piezas_por_caja` (opcional, por defecto 50). `id_cliente` se acepta pero no se usa: el cliente se identifica por su nombre. También hay una plantilla descargable en la pantalla de Pedidos.
 
 Para compilar: `npm run build` (genera `dist/`).
 

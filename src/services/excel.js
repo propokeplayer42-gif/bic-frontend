@@ -19,7 +19,11 @@ const pick = (obj, ...keys) => {
  * Solo reconoce los encabezados; limpiar y validar los valores lo hace el backend.
  */
 export async function leerPedidosArchivo(file) {
-  const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+  // Un .csv se lee como texto UTF-8; si se pasa como binario, SheetJS rompe los acentos (Papelería → PapelerÃ­a).
+  const esCsv = /\.csv$/i.test(file.name ?? '') || file.type === 'text/csv';
+  const wb = esCsv
+    ? XLSX.read(await file.text(), { type: 'string' })
+    : XLSX.read(await file.arrayBuffer(), { type: 'array' });
   const hoja = wb.Sheets[wb.SheetNames[0]];
   const crudo = XLSX.utils.sheet_to_json(hoja, { defval: '' });
 
@@ -27,7 +31,8 @@ export async function leerPedidosArchivo(file) {
     const n = {};
     Object.keys(fila).forEach((k) => (n[norm(k)] = fila[k]));
     return {
-      numero: pick(n, 'pedido', 'numero_de_pedido', 'numero_pedido', 'no_pedido'),
+      // El ejemplo del profe usa id_pedido; se aceptan también los nombres anteriores.
+      numero: pick(n, 'id_pedido', 'pedido', 'numero_de_pedido', 'numero_pedido', 'no_pedido'),
       cliente: pick(n, 'cliente'),
       producto: pick(n, 'producto', 'color'),
       cantidad: pick(n, 'cantidad'),
@@ -38,9 +43,10 @@ export async function leerPedidosArchivo(file) {
 
 export function descargarPlantillaPedidos() {
   const ws = XLSX.utils.aoa_to_sheet([
-    ['pedido', 'cliente', 'producto', 'cantidad', 'piezas_por_caja'],
-    ['1', 'Cliente 1', 'azul', 1000, 50],
-    ['2', 'Cliente 2', 'negra', 300, 100],
+    ['id_pedido', 'id_cliente', 'cliente', 'producto', 'cantidad'],
+    ['1', '1', 'Papelería El Lápiz', 'Azul', 150],
+    ['2', '2', 'Oficinas Ramírez SA', 'Rojo', 400],
+    ['3', '3', 'Colegio Monteverde', 'Negro', 750],
   ]);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Pedidos');
