@@ -97,7 +97,7 @@ export default function Pedidos() {
       )}
 
       <p className="muted small-text">
-        Columnas del archivo: pedido, cliente, producto, cantidad y piezas_por_caja (opcional, 50 por defecto).
+        Columnas del archivo: id_pedido, id_cliente, cliente, producto y cantidad. Opcional: piezas_por_caja (50 por defecto).
         Los clientes y productos nuevos se dan de alta desde este archivo.
       </p>
     </Page>
