@@ -3,6 +3,15 @@
 Aplicación web (React + Vite) del **Sistema BIC (control de etiquetas)**, en español y pensada para escritorio.
 Necesita el backend, que está en el repositorio **bic-backend**.
 
+## Enlaces de la entrega
+
+| Qué | Enlace |
+| --- | --- |
+| App publicada (frontend) | https://cepecito-fe.jorgeup.fun |
+| API publicada (backend) | https://cepecito-be.jorgeup.fun/api/health |
+| Repositorio del frontend | https://github.com/propokeplayer42-gif/bic-frontend |
+| Repositorio del backend | https://github.com/propokeplayer42-gif/bic-backend |
+
 ![Arquitectura del Sistema BIC](docs/arquitectura.png)
 
 ## Cómo correrlo (tutorial)
@@ -19,12 +28,8 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-3. Entra a http://localhost:5173 con un usuario inicial:
-
-| Rol | No. empleado | Contraseña |
-| --- | --- | --- |
-| Administrador | 1000 | admin123 |
-| Operador | 1001 | oper123 |
+3. Entra a http://localhost:5173 con un usuario inicial. Las credenciales están en el archivo `.env` del backend
+   (`SEED_ADMIN_PASSWORD` y `SEED_OPERADOR_PASSWORD`).
 
 La URL de la API es `VITE_API_URL` (por defecto `http://localhost:4000/api`). Para cambiarla, copia
 `.env.example` a `.env` y edítala.
