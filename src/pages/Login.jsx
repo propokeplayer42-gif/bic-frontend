@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { CLAVE_INACTIVO, useAuth } from '../context/AuthContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import { homeFor } from '../routes/menu.js';
 
 export default function Login() {
@@ -9,15 +9,7 @@ export default function Login() {
   const location = useLocation();
   const [numero, setNumero] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState(() => {
-    try {
-      if (sessionStorage.getItem(CLAVE_INACTIVO)) {
-        sessionStorage.removeItem(CLAVE_INACTIVO);
-        return 'Tu sesión se cerró por inactividad. Inicia sesión de nuevo.';
-      }
-    } catch { /* sin almacenamiento */ }
-    return '';
-  });
+  const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
 
   if (user) return <Navigate to={homeFor(user.rol)} replace />;
