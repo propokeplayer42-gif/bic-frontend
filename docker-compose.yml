@@ -1,0 +1,11 @@
+services:
+  web:
+    build:
+      context: .
+      args:
+        # Dirección pública del backend (se compila dentro de la app)
+        VITE_API_URL: ${VITE_API_URL:-https://cepecito-be.jorgeup.fun/api}
+    image: bic-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
